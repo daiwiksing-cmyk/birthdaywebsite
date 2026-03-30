@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD GRECY | FROM LAKSHAY</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&family=Playfair+Display:ital,wght@1,900&family=Pacifico&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Animation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --baby-pink: #fff0f5;
+            --soft-rose: #fce4ec;
+            --hot-pink: #ff4081;
+            --glass: rgba(255, 255, 255, 0.6);
+            --border: rgba(255, 105, 180, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background-color: var(--baby-pink);
+            color: #4a4a4a;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            background-image: url("https://www.transparenttextures.com/patterns/cubes.png");
+        }
+
+        /* Custom Heart Cursor */
+        #cursor {
+            width: 30px;
+            height: 30px;
+            background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4081'><path d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/></svg>") no-repeat;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Vibe Tracker Header */
+        #vibe-tracker {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 60px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        .tracker-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: var(--hot-pink);
+            width: 0%;
+        }
+
+        /* Layout */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        /* Hero */
+        .hero-text {
+            max-width: 900px;
+            margin-bottom: 3rem;
+        }
+
+        .from-to {
+            font-size: 1.2rem;
+            background: white;
+            padding: 5px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--hot-pink);
+            box-shadow: 5px 5px 0px var(--hot-pink);
+            font-weight: bold;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 8vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            color: #111;
+        }
+
+        /* Photo Frame */
+        .photo-container {
+            position: relative;
+            margin: 40px 0;
+        }
+
+        .glass-frame {
+            background: white;
+            padding: 15px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(255, 64, 129, 0.2);
+            transform: rotate(-3deg);
+            border: 2px solid var(--hot-pink);
+        }
+
+        .glass-frame img {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .badge-2011 {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            background: #111;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-weight: 900;
+            transform: rotate(15deg);
+        }
+
+        /* Messages */
+        .chat-stream {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .bubble {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 35px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            opacity: 0;
+            transform: scale(0.9) translateY(30px);
+            text-align: left;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+
+        .bubble.right {
+            background: var(--hot-pink);
+            color: white;
+            border-bottom-right-radius: 5px;
+            text-align: right;
+        }
+
+        .bubble.left {
+            border-bottom-left-radius: 5px;
+        }
+
+        .bubble p { font-size: 1.25rem; font-weight: 500; }
+
+        /* The Chaos Engine */
+        .chaos-box {
+            background: #fff;
+            padding: 50px;
+            border-radius: 50px;
+            border: 3px dashed var(--hot-pink);
+            margin-top: 50px;
+        }
+
+        .chaos-btn {
+            background: #111;
+            color: white;
+            border: none;
+            padding: 25px 60px;
+            font-size: 1.5rem;
+            border-radius: 20px;
+            font-weight: 900;
+            transition: 0.3s;
+            box-shadow: 8px 8px 0px var(--hot-pink);
+        }
+
+        .chaos-btn:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 12px 12px 0px var(--hot-pink);
+        }
+
+        .main-character-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 64, 129, 0.8);
+            z-index: 10001;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 6rem;
+            font-weight: 900;
+            color: white;
+            pointer-events: none;
+            font-family: 'Space Grotesk';
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="vibe-tracker">
+        <span>VIBE CHECK: <span id="vibe-status">NORMAL</span></span>
+        <span>MARCH 31, 2025</span>
+        <div class="tracker-bar" id="bar"></div>
+    </div>
+
+    <div id="cursor"></div>
+
+    <div class="main-character-overlay" id="overlay">ICONIC</div>
+
+    <!-- Section 1: Intro -->
+    <section>
+        <div class="hero-text">
+            <div class="from-to">LAKSHAY ➔ GRECY</div>
+            <h1 class="hero-title">Lakshay Bhatia ki Grecy Lakhera ko Janamdin ki Hardik Wishes!</h1>
+        </div>
+        
+        <div class="photo-container">
+            <div class="badge-2011">2011 MODEL</div>
+            <div class="glass-frame">
+                <!-- Cute Cat/Cartoon Girl Image -->
+                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=1000&auto=format&fit=crop" alt="Cute Chaos Cat">
+            </div>
+        </div>
+
+        <p style="font-family: 'Pacifico'; font-size: 1.8rem; color: var(--hot-pink); margin-top: 20px;">
+            Drama Edition: Fully Loaded 💅
+        </p>
+    </section>
+
+    <!-- Section 2: The Roast/Message -->
+    <section>
+        <div class="chat-stream">
+            <div class="bubble left">
+                <p>Birthday girl! 🎂<br>Tu ek aur saal badi ho gayi… par honestly tera system abhi bhi <span class="highlight">“fun + chaos + no control”</span> mode pe hi chal raha hai 💀</p>
+            </div>
+            
+            <div class="bubble right">
+                <p>2011 model — still new, but already full drama edition 😎😂</p>
+            </div>
+
+            <div class="bubble left">
+                <p>Kabhi padhai ka motivation, aur 5 min baad <span class="extra-bold">“chhodo yaar, reel dekhte hain”</span> 😭📱</p>
+            </div>
+
+            <div class="bubble right">
+                <p>Tu woh insaan hai jo ready hone mein 1 hour leti hai… aur phir bolti hai <span class="highlight">“main toh simple hi hoon”</span> 😏🔥</p>
+            </div>
+
+            <div class="bubble left">
+                <p>Aur tera confidence — bina kisi reason ke bhi full 100%... matlab kabhi kabhi tu khud hi apni <span class="highlight">biggest fan</span> lagti hai 😂</p>
+            </div>
+
+            <div class="bubble right">
+                <p>Mood swings itne fast hain ki weather app bhi confuse ho jaye ☀️🌧️💀</p>
+            </div>
+
+            <div class="bubble left">
+                <p>Par energy itni hai ki poora group tu akeli hi chala leti hai 😎</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Final Section -->
+    <section>
+        <div class="chat-stream">
+            <div class="bubble left">
+                <p>Sach bolu — tu thodi si over, thodi si pagal, aur full entertaining hai aur isi wajah se tu boring kabhi ho hi nahi sakti 😌❤️</p>
+            </div>
+            <div class="bubble right">
+                <p>Chal ab cake kha, 100 photos le, 90 delete kar, aur best wali story daal ke sabko jealous kar 😎</p>
+            </div>
+            <div class="bubble left" style="background: #fff; border: 2px solid var(--hot-pink);">
+                <p>Aaj ka din tera hai — full enjoy kar 💃<br><br>Stay crazy, stay loud, <span class="highlight">stay iconic 👑</span><br>Happy Birthday 🎉🔥</p>
+            </div>
+        </div>
+
+        <div class="chaos-box">
+            <h2 style="margin-bottom: 20px;">SYSTEM OVERLOAD?</h2>
+            <button class="chaos-btn" id="chaosBtn">ACTIVATE CHAOS MODE</button>
+        </div>
+    </section>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1
+            });
+        });
+
+        // Initialize GSAP
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Vibe Tracker Logic
+        ScrollTrigger.create({
+            trigger: "body",
+            start: "top top",
+            end: "bottom bottom",
+            onUpdate: (self) => {
+                const progress = Math.round(self.progress * 100);
+                document.getElementById('bar').style.width = progress + "%";
+                const status = document.getElementById('vibe-status');
+                if(progress < 30) status.innerText = "CHILL";
+                else if(progress < 60) status.innerText = "EXTRA";
+                else if(progress < 90) status.innerText = "DRAMATIC";
+                else status.innerText = "PEAK CHAOS";
+            }
+        });
+
+        // Animate Bubbles as they appear
+        gsap.utils.toArray(".bubble").forEach((bubble) => {
+            gsap.to(bubble, {
+                scrollTrigger: {
+                    trigger: bubble,
+                    start: "top 90%",
+                },
+                opacity: 1,
+                scale: 1,
+                y: 0,
+                duration: 0.6,
+                ease: "expo.out"
+            });
+        });
+
+        // Chaos Button Interaction
+        const chaosBtn = document.getElementById('chaosBtn');
+        const overlay = document.getElementById('overlay');
+
+        chaosBtn.addEventListener('click', () => {
+            // 1. Confetti Overload
+            const colors = ['#ff4081', '#00f2ff', '#9d00ff', '#ffffff'];
+            const end = Date.now() + (5 * 1000);
+
+            (function frame() {
+                confetti({
+                    particleCount: 10,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 10,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // 2. Visual Glitch
+            overlay.style.display = 'flex';
+            gsap.fromTo("body", { x: -10 }, { x: 10, duration: 0.05, repeat: 20, yoyo: true });
+            
+            // 3. Emoji Rain
+            for(let i=0; i<40; i++) {
+                createEmoji();
+            }
+
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 2000);
+        });
+
+        function createEmoji() {
+            const emojis = ['👑', '💀', '💅', '✨', '🔥', '🎂', '🤳', '😭'];
+            const div = document.createElement('div');
+            div.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            div.style.position = 'fixed';
+            div.style.left = Math.random() * 100 + 'vw';
+            div.style.top = '100vh';
+            div.style.fontSize = (Math.random() * 40 + 20) + 'px';
+            div.style.zIndex = '10002';
+            document.body.appendChild(div);
+
+            gsap.to(div, {
+                y: '-120vh',
+                x: (Math.random() - 0.5) * 300,
+                rotation: 360,
+                duration: Math.random() * 2 + 1,
+                onComplete: () => div.remove()
+            });
+        }
+
+        // Page Load Confetti
+        window.addEventListener('load', () => {
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff4081', '#ffffff']
+            });
+        });
+
+    </script>
+</body>
+</html>
